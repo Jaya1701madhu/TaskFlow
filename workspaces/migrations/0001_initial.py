@@ -1,0 +1,18 @@
+from django.conf import settings
+from django.db import migrations,models
+import django.db.models.deletion
+class Migration(migrations.Migration):
+ initial=True
+ dependencies=[migrations.swappable_dependency(settings.AUTH_USER_MODEL)]
+ operations=[
+ migrations.CreateModel(name="Project",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("name",models.CharField(max_length=160)),("description",models.TextField(blank=True)),("status",models.CharField(choices=[("active","Active"),("on_hold","On hold"),("completed","Completed")],db_index=True,default="active",max_length=20)),("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("owner",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="owned_projects",to=settings.AUTH_USER_MODEL))],options={"ordering":["-created_at"]}),
+ migrations.CreateModel(name="ProjectMembership",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("added_at",models.DateTimeField(auto_now_add=True)),("project",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="memberships",to="workspaces.project")),("user",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="project_memberships",to=settings.AUTH_USER_MODEL))]),
+ migrations.CreateModel(name="Task",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("title",models.CharField(max_length=180)),("description",models.TextField(blank=True)),("status",models.CharField(choices=[("todo","To do"),("in_progress","In progress"),("done","Done")],db_index=True,default="todo",max_length=20)),("priority",models.CharField(choices=[("low","Low"),("medium","Medium"),("high","High")],default="medium",max_length=10)),("due_date",models.DateField(blank=True,null=True)),("created_at",models.DateTimeField(auto_now_add=True)),("updated_at",models.DateTimeField(auto_now=True)),("assignee",models.ForeignKey(blank=True,null=True,on_delete=django.db.models.deletion.SET_NULL,related_name="assigned_tasks",to=settings.AUTH_USER_MODEL)),("created_by",models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name="created_tasks",to=settings.AUTH_USER_MODEL)),("project",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="tasks",to="workspaces.project"))]),
+ migrations.CreateModel(name="Policy",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("action",models.CharField(db_index=True,max_length=80)),("subject_scope",models.CharField(choices=[("owner","Project owner"),("member","Project member"),("assignee","Task assignee"),("participant","Owner/member/assignee")],max_length=20)),("description",models.CharField(blank=True,max_length=240)),("is_active",models.BooleanField(default=True))]),
+ migrations.AddConstraint(model_name="projectmembership",constraint=models.UniqueConstraint(fields=("project","user"),name="unique_project_member")),
+ migrations.AddIndex(model_name="projectmembership",index=models.Index(fields=["user","project"],name="ws_projmem_user_idx")),
+ migrations.AddIndex(model_name="task",index=models.Index(fields=["project","status"],name="workspaces_p_project_4f6d_idx")),
+ migrations.AddIndex(model_name="task",index=models.Index(fields=["assignee","status"],name="workspaces_t_assigne_2f1c_idx")),
+ migrations.AddConstraint(model_name="policy",constraint=models.UniqueConstraint(fields=("action","subject_scope"),name="unique_action_scope_policy")),
+ ]
+
